@@ -11,7 +11,7 @@
         android:id="@+id/searchbar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_230sdp"
-        android:background="@drawable/appbartheme">
+        android:background="@drawable/homebackground">
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:id="@+id/collapsingtoolbar"

@@ -120,8 +120,8 @@ lifecycleScope.launch{
     }
 
     private fun verifyotp(otp: String) {
-val user=Users(uid = mesg.getcurrentuserid(), userPhoneNumber = userNumber, userAddress = null)
-        viewModel.signInWithPhoneAuthCredential(otp,userNumber,user)
+val user=Users(uid = null, userPhoneNumber = userNumber, userAddress ="  ")
+        viewModel.signInWithPhoneAuthCredential(otp,userNumber)
         lifecycleScope.launch {
             viewModel.signindone.collect{
                 if(it){

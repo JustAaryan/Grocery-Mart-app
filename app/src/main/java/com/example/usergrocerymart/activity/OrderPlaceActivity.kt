@@ -3,17 +3,25 @@ package com.example.usergrocerymart.activity
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.findNavController
 import com.example.usergrocerymart.R
 import com.example.usergrocerymart.adapters.AdapterCartproducts
 import com.example.usergrocerymart.databinding.ActivityOrderPlaceBinding
+import com.example.usergrocerymart.databinding.AddressLayoutBinding
+import com.example.usergrocerymart.mesg
+import com.example.usergrocerymart.models.Users
 import com.example.usergrocerymart.viewmodels.UserViewModel
+import kotlinx.coroutines.launch
 
 class OrderPlaceActivity : AppCompatActivity() {
     private lateinit var binding: ActivityOrderPlaceBinding
@@ -26,9 +34,66 @@ class OrderPlaceActivity : AppCompatActivity() {
         getallcartprod()
         setstatusbarcolor()
         backtousrmainactivity()
+        onplaceorderclicked()
 
 
 
+    }
+
+    private fun orderaccepted(){
+        val intent = Intent(this, OrderacceptedActivity::class.java)
+        startActivity(intent)
+        finish()
+
+    }
+    private fun onplaceorderclicked() {
+        binding.btnnext.setOnClickListener{
+            viewModel.getaddressstatus().observe(this){status ->
+
+                if(status)
+                {
+                   // startActivity(Intent(this,Order_AcceptedActivity::class.java)) //Getting app crashes because of this line
+
+                    orderaccepted()
+
+
+                }
+                else{
+                    val addressLayoutBinding  = AddressLayoutBinding.inflate(LayoutInflater.from(this))
+                    val alertDialog = AlertDialog.Builder(this)
+                        .setView(addressLayoutBinding.root)
+                        .create()
+                        alertDialog.show()
+                    addressLayoutBinding.btnAdd.setOnClickListener{
+                        saveAddressstatus(alertDialog,addressLayoutBinding)
+                        orderaccepted()
+                    }
+
+                }
+            }
+
+        }
+
+
+    }
+
+    private fun saveAddressstatus(alertDialog: AlertDialog, addressLayoutBinding: AddressLayoutBinding) {
+mesg.showdialog(this,"Processing...")
+        val userPIN = addressLayoutBinding.textfeildPINCODE.text.toString()
+        val userPhoneno = addressLayoutBinding.textfeildPhoneNo.text.toString()
+        val userState = addressLayoutBinding.textfeildState.text.toString()
+        val userDistrict = addressLayoutBinding.textfeilddistrict.text.toString()
+        val userAddress = addressLayoutBinding.textfeildTole.text.toString()
+
+        val Address = "$userPIN,$userDistrict($userState),$userAddress,$userPhoneno"
+
+        lifecycleScope.launch {
+            viewModel.saveuserAddress(Address)
+            viewModel.saveAddressstatus()
+        }
+        mesg.showtoast(this,"Saved...")
+        alertDialog.dismiss()
+        mesg.hidedialog()
     }
 
     private fun backtousrmainactivity() {

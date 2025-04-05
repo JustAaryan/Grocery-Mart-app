@@ -1,6 +1,7 @@
 package com.example.usergrocerymart.viewmodels
 
 import android.app.Activity
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import com.example.usergrocerymart.mesg
 import com.example.usergrocerymart.models.Users
@@ -58,18 +59,33 @@ private val _verificationId= MutableStateFlow<String?>(null )
 
 
     }
-     fun signInWithPhoneAuthCredential(otp: String, userNumber: String, user: Users) {
-        val credential = PhoneAuthProvider.getCredential(_verificationId.value?:"", otp)
+    fun signInWithPhoneAuthCredential(otp: String, userNumber: String) {
+        val credential = PhoneAuthProvider.getCredential(_verificationId.value ?: "", otp)
+
         mesg.getAuthInstance().signInWithCredential(credential)
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
-                    FirebaseDatabase.getInstance().getReference("All Users").child("Users").child(user.uid!!).setValue(user)
-                    _signindone.value=true
+                    val firebaseUser = task.result?.user
+                    val uid = firebaseUser?.uid
 
+                    if (uid != null) {
+                        val user = Users(uid = uid, userPhoneNumber = userNumber, userAddress = " ")
+                        FirebaseDatabase.getInstance()
+                            .getReference("All Users")
+                            .child("Users")
+                            .child(uid)
+                            .setValue(user)
+
+                        _signindone.value = true
+                    } else {
+                        Log.e("AuthViewModel", "UID is null after sign-in.")
+                    }
                 } else {
-
+                    Log.e("AuthViewModel", "Sign-in failed: ${task.exception?.message}")
                 }
             }
     }
+
+
 
 }
