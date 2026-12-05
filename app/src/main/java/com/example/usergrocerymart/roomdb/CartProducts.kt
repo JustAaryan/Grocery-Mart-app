@@ -16,4 +16,5 @@ data class CartProducts(
     var Prodstock : Int ?= null,
     val Prodprice : String ?= null,
     var admin_uid  : String ?= null,
+    var Prodtype : String ?= null
 )

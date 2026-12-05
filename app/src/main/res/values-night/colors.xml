@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    //the color will switch todark mode .
-
-    <color name="black">#FFFFFFFF</color>
-    <color name="white">#FF000000</color>
-    <color name="darkgreen">#236225</color>
-    <color name="lightgray"> #8d99ae</color>
-    <color name="gray"> #236225</color>
-    <color name="teal"> #4E6C51</color>
-
+    <color name="black">#FFF7F8F5</color>
+    <color name="white">#FF182018</color>
+    <color name="darkgreen">#FF8BC48D</color>
+    <color name="lightgray">#FFB8C0B8</color>
+    <color name="gray">#FF708070</color>
+    <color name="teal">#FF6FAF73</color>
+    <color name="blue">#FF64A8E8</color>
+    <color name="orange">#FFFFB74D</color>
+    <color name="red">#FFFF6B61</color>
 </resources>

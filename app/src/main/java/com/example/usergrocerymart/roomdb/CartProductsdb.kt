@@ -6,7 +6,7 @@ import androidx.room.RoomDatabase
 import android.content.Context
 
 
-@Database(entities = [CartProducts::class] , version = 1, exportSchema = false)
+@Database(entities = [CartProducts::class] , version = 2, exportSchema = false)
 abstract  class CartProductsdb : RoomDatabase() {
     abstract fun dao() : Dao
     companion object{
@@ -16,7 +16,9 @@ abstract  class CartProductsdb : RoomDatabase() {
             val tempinstance = INSTANCE
             if(tempinstance != null) return tempinstance
             synchronized(this){
-                val roomdb =  Room.databaseBuilder(context,CartProductsdb::class.java,"CartProducts").allowMainThreadQueries().build()
+                val roomdb = Room.databaseBuilder(context.applicationContext, CartProductsdb::class.java, "CartProducts")
+                    .fallbackToDestructiveMigration()
+                    .build()
                 INSTANCE = roomdb
                 return roomdb
             }

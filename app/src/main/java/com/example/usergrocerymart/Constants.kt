@@ -8,7 +8,6 @@ object Constants {
         "Cold Drinks & Beverages",
         "Instant & Frozen Food",
         "Munchies",
-        "Instant & Frozen Food",
         "Tea/HotBeverages & Health Drinks",
         "Bakery & Breakfast",
         "Dry Spices/Fruits",

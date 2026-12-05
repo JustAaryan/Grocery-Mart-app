@@ -2,8 +2,13 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="darkgreen">#236225</color>
-    <color name="lightgray"> #8d99ae</color>
-    <color name="gray"> #FFFFFFFF</color>
- <color name="teal"> #4E6C51</color>
+    <color name="darkgreen">#FF236225</color>
+    <color name="lightgray">#FF8D99AE</color>
+    <color name="gray">#FFB0B0B0</color> <!-- Updated from white -->
+    <color name="teal">#FF4E6C51</color>
+
+    <!-- Added colors -->
+    <color name="blue">#FF2196F3</color>   <!-- Material Blue 500 -->
+    <color name="orange">#FFFF9800</color> <!-- Material Orange 500 -->
+    <color name="red">#FFF44336</color>    <!-- Material Red 500 -->
 </resources>

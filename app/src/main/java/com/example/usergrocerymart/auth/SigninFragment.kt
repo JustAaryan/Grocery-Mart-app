@@ -17,65 +17,62 @@ import com.example.usergrocerymart.mesg
 
 
 class SigninFragment : Fragment() {
-private lateinit var binding: FragmentSigninBinding
+    private var _binding: FragmentSigninBinding? = null
+    private val binding get() = _binding!!
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-
-        binding=FragmentSigninBinding.inflate(layoutInflater)
+    ): View {
+        _binding = FragmentSigninBinding.inflate(inflater, container, false)
         setstatusbarcolor()
 
         getusernumber()
         oncontinuebuttnclick()
         return binding.root
     }
-    private fun oncontinuebuttnclick(){
-        binding.btncontinue.setOnClickListener{
-            val number=binding.userno.text.toString()
-            if(number.isEmpty() || number.length!=10){
-                mesg.showtoast(requireContext(), "Enter Valid Phone No")
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    private fun oncontinuebuttnclick() {
+        binding.btncontinue.setOnClickListener {
+            val number = binding.userno.text?.toString()?.trim().orEmpty()
+            if (number.length != 10 || !number.all { it.isDigit() }) {
+                mesg.showtoast(requireContext(), "Enter Valid 10-Digit Phone No")
+            } else {
+                val bundle = Bundle()
+                bundle.putString("number", number)
+                findNavController().navigate(R.id.action_signinFragment_to_OTPFragment, bundle)
             }
-            else{
-                val bundle=Bundle()
-                bundle.putString("number",number)
-             findNavController().navigate(R.id.action_signinFragment_to_OTPFragment,bundle)
+        }
+    }
+
+    private fun getusernumber() {
+        binding.userno.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+
+            override fun onTextChanged(number: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                val len = number?.trim()?.length ?: 0
+                if (len == 10) {
+                    binding.btncontinue.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.darkgreen))
+                } else {
+                    binding.btncontinue.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.lightgray))
+                }
             }
-        }
 
-
-    }
-private fun getusernumber(){
-binding.userno.addTextChangedListener(object:TextWatcher{
-    override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-
+            override fun afterTextChanged(p0: Editable?) {}
+        })
     }
 
-    override fun onTextChanged(number: CharSequence?, p1: Int, p2: Int, p3: Int) {
-       val len = number?.length
-        if(len == 10){
-binding.btncontinue.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.darkgreen))
-        }
-        else{
-            binding.btncontinue.setBackgroundColor(ContextCompat.getColor(requireContext(),
-                R.color.lightgray
-            ))
-        }
-    }
-
-    override fun afterTextChanged(p0: Editable?) {
-
-    }
-
-})
-}
-
-    private fun setstatusbarcolor(){
-        activity?.window?.apply{
-            val statusbarcolor= ContextCompat.getColor(requireContext(), R.color.darkgreen)
-            statusBarColor=statusbarcolor
-            if(Build.VERSION.SDK_INT>= Build.VERSION_CODES.M){
-                decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+    private fun setstatusbarcolor() {
+        activity?.window?.apply {
+            val statusbarcolor = ContextCompat.getColor(requireContext(), R.color.darkgreen)
+            statusBarColor = statusbarcolor
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
             }
         }
     }

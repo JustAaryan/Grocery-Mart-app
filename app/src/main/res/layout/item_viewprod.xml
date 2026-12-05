@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:text="90gm"
             android:textSize="14sp"
-            android:textColor="#6F6F6F" />
+            android:textColor="@color/gray" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -63,8 +63,8 @@
                 android:textColor="@color/black" />
             <LinearLayout
                 android:id="@+id/lladdbtn"
-                android:layout_width="78.00dp"
-                android:layout_height="30dp"
+                android:layout_width="78dp"
+                android:layout_height="36dp"
                 android:layout_weight="3"
                 android:gravity="center"
                 android:orientation="horizontal"
@@ -82,7 +82,7 @@
                 android:gravity="center"
                 android:textColor="@color/teal"
                 android:background="@drawable/baseline_check_box_outline_blank_24"
-                android:textSize="19.50dp"
+                android:textSize="19.5sp"
 
                 />
 
@@ -91,7 +91,7 @@
             <LinearLayout
                 android:id="@+id/llprodcnt"
                 android:layout_width="@dimen/_60sdp"
-                android:layout_height="30dp"
+                android:layout_height="36dp"
                 android:layout_weight="3"
                 android:background="@color/teal"
                 android:gravity="center"
@@ -108,7 +108,7 @@
                 android:gravity="center"
                 android:text="-"
                 android:textColor="@color/white"
-                android:textSize="19.50dp"/>
+                android:textSize="19.5sp"/>
 
                 <TextView
                     android:id="@+id/prodcnt"
@@ -118,7 +118,7 @@
                     android:gravity="center"
                     android:text="0"
                     android:textColor="@color/white"
-                    android:textSize="19.50dp"/>
+                    android:textSize="19.5sp"/>
 
 
                 <TextView
@@ -129,7 +129,7 @@
                     android:gravity="center"
                     android:text="+"
                     android:textColor="@color/white"
-                    android:textSize="19.50dp"/>
+                    android:textSize="19.5sp"/>
             </LinearLayout>
 
 

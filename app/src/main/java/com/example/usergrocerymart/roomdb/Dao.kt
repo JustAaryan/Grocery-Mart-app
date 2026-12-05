@@ -10,11 +10,17 @@ import androidx.room.Update
 @Dao
 interface Dao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertcartprod(products: CartProducts)
+    suspend fun insertcartprod(products: CartProducts)
+
     @Update
-    fun updatecartprod(products: CartProducts)
+    suspend fun updatecartprod(products: CartProducts)
+
     @Query("SELECT * FROM CartProducts ")
-    fun getallcartprod() : LiveData<List<CartProducts>>
+    fun getallcartprod(): LiveData<List<CartProducts>>
+
     @Query("Delete FROM CartProducts WHERE Prod_id = :productId")
-    fun deletecartprod(productId : String)
+    suspend fun deletecartprod(productId: String)
+
+    @Query("DELETE FROM CartProducts")
+    suspend fun deleteallcartprod()
 }

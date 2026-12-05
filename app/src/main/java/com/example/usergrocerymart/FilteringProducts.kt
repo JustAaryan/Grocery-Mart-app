@@ -7,15 +7,15 @@ import com.example.usergrocerymart.models.Product
 import java.util.Locale
 
 class FilteringProducts(
-    val adapter : AdapterProduct,
-    val filter : ArrayList<Product>
-) : Filter(){
+    val adapter: AdapterProduct
+) : Filter() {
     override fun performFiltering(constraint: CharSequence?): FilterResults {
         val result = FilterResults()
-        if (!constraint.isNullOrEmpty()) {
+        val sourceList = adapter.originallist
+        if (!constraint.isNullOrBlank()) {
             val filteredList = ArrayList<Product>()
             val query = constraint.toString().trim().uppercase(Locale.getDefault())
-            for (product in filter) {
+            for (product in sourceList) {
                 if (product.Prodtitle?.uppercase(Locale.getDefault())?.contains(query) == true ||
                     product.Prodcat?.uppercase(Locale.getDefault())?.contains(query) == true ||
                     product.Prodprice?.toString()?.contains(query) == true ||
@@ -27,14 +27,17 @@ class FilteringProducts(
             result.values = filteredList
             result.count = filteredList.size
         } else {
-            result.values = filter
-            result.count = filter.size
+            result.values = ArrayList(sourceList)
+            result.count = sourceList.size
         }
         return result
     }
 
     override fun publishResults(constraint: CharSequence?, result: FilterResults?) {
-        adapter.differ.submitList(result?.values as ArrayList<Product>)
+        @Suppress("UNCHECKED_CAST")
+        val filtered = (result?.values as? List<Product>) ?: emptyList()
+        adapter.differ.submitList(filtered) {
+            adapter.onFilterResult?.invoke(filtered.size)
+        }
     }
-
 }

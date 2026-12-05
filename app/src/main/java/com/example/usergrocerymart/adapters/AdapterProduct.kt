@@ -48,46 +48,57 @@ class AdapterProduct(
 
         holder.binding.apply {
             val imageList = ArrayList<SlideModel>()
-            val prodImage = product.Prodimageuris
-            for(i in 0 until  prodImage?.size!!){
-                imageList.add(SlideModel(product.Prodimageuris!!.get(i).toString()))
+            val prodImage = product.Prodimageuris.orEmpty()
+            for (uri in prodImage) {
+                if (!uri.isNullOrBlank()) {
+                    imageList.add(SlideModel(uri))
+                }
             }
             imageslider.setImageList(imageList)
-            tvprodtitle.text = product.Prodtitle
-            val quantityprod = product.Prodqty.toString() + product.Produnit
+            tvprodtitle.text = product.Prodtitle.orEmpty()
+            val quantityprod = "${product.Prodqty ?: ""}${product.Produnit.orEmpty()}"
             tvprodqty.text = quantityprod
-            tvprodprice.text = "Rs"+product.Prodprice
-            if(product.itemcount!!> 0 ){
-                prodcnt.text = product.itemcount.toString()
+            tvprodprice.text = "Rs ${product.Prodprice ?: 0}"
+
+            val itemCount = product.itemcount ?: 0
+            val stock = product.Prodstock ?: 0
+            if (itemCount > 0) {
+                prodcnt.text = itemCount.toString()
                 tvedit.visibility = View.GONE
                 llprodcnt.visibility = View.VISIBLE
-            }
-            tvedit.setOnClickListener{
-                onaddbtnclick(product,this)
-
-            }
-            incrementcnt.setOnClickListener{
-                onincrementbtnclick(product,this)
-            }
-            decrementcnt.setOnClickListener{
-                ondecreamentbtnclick(product,this)
+            } else {
+                prodcnt.text = "0"
+                tvedit.visibility = View.VISIBLE
+                llprodcnt.visibility = View.GONE
+                tvedit.alpha = if (stock > 0) 1.0f else 0.45f
             }
 
-
+            tvedit.setOnClickListener {
+                onaddbtnclick(product, this)
+            }
+            incrementcnt.setOnClickListener {
+                llprodcnt.animate().scaleX(1.08f).scaleY(1.08f).setDuration(100L).withEndAction {
+                    llprodcnt.animate().scaleX(1f).scaleY(1f).setDuration(120L).start()
+                }.start()
+                onincrementbtnclick(product, this)
+            }
+            decrementcnt.setOnClickListener {
+                llprodcnt.animate().alpha(0.7f).setDuration(80L).withEndAction {
+                    llprodcnt.animate().alpha(1f).setDuration(120L).start()
+                }.start()
+                ondecreamentbtnclick(product, this)
+            }
         }
-
-
     }
 
-
     var originallist = ArrayList<Product>()
-     var filteringProducts: FilteringProducts? = null
+    var onFilterResult: ((Int) -> Unit)? = null
+    var filteringProducts: FilteringProducts? = null
 
     override fun getFilter(): Filter {
         if (filteringProducts == null) {
-            filteringProducts = FilteringProducts(this, originallist)
+            filteringProducts = FilteringProducts(this)
         }
         return filteringProducts!!
     }
-
 }

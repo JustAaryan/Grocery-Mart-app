@@ -20,8 +20,20 @@ class OrderacceptedActivity : AppCompatActivity() {
        binding = ActivityOrderacceptedBinding.inflate(layoutInflater)
         setContentView(binding.root)
       gotohome()
+        gototracking()
         setstatusbarcolor()
         }
+
+    private fun gototracking() {
+        binding.btnTrackOrder.setOnClickListener {
+            val intent = Intent(this, UserMainActivity::class.java)
+            intent.putExtra("navigate_to", "order_detail")
+            intent.putExtra("status", 0)
+            intent.putExtra("orderId", getIntent().getStringExtra("orderId").orEmpty())
+            startActivity(intent)
+            finish()
+        }
+    }
 
     private fun gotohome() {
 
