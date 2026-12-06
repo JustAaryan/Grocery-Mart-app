@@ -2,7 +2,7 @@
  
 A Blinkit-style quick-commerce Android app for ordering groceries. Browse categories, search products, place orders with Cash on Delivery, and **track your order live** as the store updates its status.
  
-This is the **customer app**. It works together with the [**Admin Grocery Mart**]([ADMIN_REPO_URL]) app, and both sync in real time through one Firebase backend.
+This is the **customer app**. It works together with the [**Admin Grocery Mart**](https://github.com/JustAaryan/AdminGroceryMartApp.git ) app, and both sync in real time through one Firebase backend.
  
 [📥 Download APK](https://github.com/JustAaryan/Grocery-Mart-app/releases/tag/v1.2.0) · [🧑‍💼 Admin App Repo](https://github.com/JustAaryan/AdminGroceryMartApp.git )
  
