@@ -16,7 +16,10 @@ import java.util.Locale
 
 class AdapterOrders(
     val context: Context,
-    val onOrderItemViewClicked: (OrderItems) -> Unit
+    val onOrderItemViewClicked: (OrderItems) -> Unit,
+    val isEditMode: () -> Boolean = { false },
+    val onEditOrder: (OrderItems) -> Unit = {},
+    val onDeleteOrder: (OrderItems) -> Unit = {}
 ) : RecyclerView.Adapter<AdapterOrders.OrdersViewHolder>() {
     class OrdersViewHolder(val binding: ItemViewOrdersBinding) : RecyclerView.ViewHolder(binding.root)
 
@@ -78,8 +81,13 @@ class AdapterOrders(
                 }
             }
         }
+        val editMode = isEditMode()
+        holder.binding.orderActions.visibility = if (editMode) android.view.View.VISIBLE else android.view.View.GONE
+        holder.binding.btnEditOrder.visibility = if (order.itemStatus == 0) android.view.View.VISIBLE else android.view.View.GONE
+        holder.binding.btnEditOrder.setOnClickListener { onEditOrder(order) }
+        holder.binding.btnDeleteOrder.setOnClickListener { onDeleteOrder(order) }
         holder.itemView.setOnClickListener {
-            onOrderItemViewClicked(order)
+            if (!editMode) onOrderItemViewClicked(order)
         }
     }
 

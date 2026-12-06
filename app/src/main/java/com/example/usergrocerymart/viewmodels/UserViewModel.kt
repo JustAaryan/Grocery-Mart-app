@@ -76,28 +76,63 @@ class UserViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getAllOrders(): Flow<List<Orders>> = callbackFlow {
-        val currentUid = mesg.getcurrentuserid()
-        val db = FirebaseDatabase.getInstance().getReference("Admin").child("Orders")
+        val currentUid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
+        if (currentUid.isBlank()) {
+            trySend(emptyList())
+            close()
+            return@callbackFlow
+        }
 
-        val eventListener = object : ValueEventListener {
+        val orderListeners = mutableMapOf<String, ValueEventListener>()
+        val ordersById = mutableMapOf<String, Orders>()
+
+        val indexRef = FirebaseDatabase.getInstance().getReference("OrdersByUser").child(currentUid)
+        val indexListener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                val orderList = ArrayList<Orders>()
-                for (orders in snapshot.children) {
-                    val order = orders.getValue(Orders::class.java)
-                    if (order != null && order.orderingUserid == currentUid) {
-                        orderList.add(order)
+                val orderIds = snapshot.children.mapNotNull { it.key }.toSet()
+                (orderListeners.keys - orderIds).forEach { orderId ->
+                    FirebaseDatabase.getInstance().getReference("Admin/Orders").child(orderId)
+                        .removeEventListener(orderListeners.remove(orderId)!!)
+                    ordersById.remove(orderId)
+                }
+                orderIds.forEach { orderId ->
+                    if (orderId !in orderListeners) {
+                        val orderRef = FirebaseDatabase.getInstance().getReference("Admin/Orders").child(orderId)
+                        val listener = object : ValueEventListener {
+                            override fun onDataChange(orderSnapshot: DataSnapshot) {
+                                val order = orderSnapshot.getValue(Orders::class.java)
+                                if (order != null && order.orderingUserid == currentUid) {
+                                    ordersById[orderId] = order
+                                } else {
+                                    ordersById.remove(orderId)
+                                }
+                                trySend(ordersById.values.sortedByDescending { it.orderdate?.toLongOrNull() ?: 0L })
+                            }
+
+                            override fun onCancelled(error: DatabaseError) {
+                                close(error.toException())
+                            }
+                        }
+                        orderListeners[orderId] = listener
+                        orderRef.addValueEventListener(listener)
                     }
                 }
-                orderList.sortByDescending { it.orderdate?.toLongOrNull() ?: 0L }
-                trySend(orderList)
+                trySend(ordersById.values.sortedByDescending { it.orderdate?.toLongOrNull() ?: 0L })
             }
 
             override fun onCancelled(error: DatabaseError) {
                 close(error.toException())
             }
         }
-        db.addValueEventListener(eventListener)
-        awaitClose { db.removeEventListener(eventListener) }
+        indexRef.addValueEventListener(indexListener)
+        awaitClose {
+            indexRef.removeEventListener(indexListener)
+            orderListeners.forEach { (orderId, listener) ->
+                FirebaseDatabase.getInstance().getReference("Admin/Orders").child(orderId)
+                    .removeEventListener(listener)
+            }
+            orderListeners.clear()
+        }
     }
 
     fun saveuserAddress(Address: String, onComplete: (Boolean) -> Unit = {}) {
@@ -135,14 +170,57 @@ class UserViewModel(application: Application) : AndroidViewModel(application) {
         })
     }
 
+    fun updateOrderAddress(orderId: String, address: String, onComplete: (Boolean) -> Unit) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
+        if (uid.isBlank() || orderId.isBlank() || address.isBlank()) { onComplete(false); return }
+        val ref = FirebaseDatabase.getInstance().getReference("Admin/Orders").child(orderId)
+        ref.runTransaction(object : Transaction.Handler {
+            override fun doTransaction(data: MutableData): Transaction.Result {
+                if (data.child("orderingUserid").getValue(String::class.java) != uid ||
+                    data.child("orderstatus").getValue(Int::class.java) != 0) return Transaction.abort()
+                data.child("userAddress").value = address
+                return Transaction.success(data)
+            }
+            override fun onComplete(error: DatabaseError?, committed: Boolean, snapshot: DataSnapshot?) {
+                onComplete(error == null && committed)
+            }
+        })
+    }
+
+    fun deleteCustomerOrder(orderId: String, onComplete: (Boolean) -> Unit) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
+        if (uid.isBlank() || orderId.isBlank()) { onComplete(false); return }
+        FirebaseDatabase.getInstance().getReference("Admin/Orders").child(orderId)
+            .runTransaction(object : Transaction.Handler {
+                override fun doTransaction(data: MutableData): Transaction.Result {
+                    val status = data.child("orderstatus").getValue(Int::class.java)
+                    if (data.child("orderingUserid").getValue(String::class.java) != uid ||
+                        status !in listOf(0, 3)) return Transaction.abort()
+                    data.child("orderstatus").value = 4
+                    return Transaction.success(data)
+                }
+                override fun onComplete(error: DatabaseError?, committed: Boolean, snapshot: DataSnapshot?) {
+                    onComplete(error == null && committed)
+                }
+            })
+    }
+
     fun saveOrderedproducts(orders: Orders, onComplete: (Boolean) -> Unit = {}) {
         val orderId = orders.orderid
         if (orderId.isNullOrBlank()) {
             onComplete(false)
             return
         }
-        FirebaseDatabase.getInstance().getReference("Admin").child("Orders").child(orderId)
-            .setValue(orders)
+        val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
+        if (uid.isBlank() || orders.orderingUserid != uid || orders.orderstatus != 0) {
+            onComplete(false)
+            return
+        }
+        val updates = mapOf<String, Any>(
+            "Admin/Orders/$orderId" to orders,
+            "OrdersByUser/$uid/$orderId" to true
+        )
+        FirebaseDatabase.getInstance().reference.updateChildren(updates)
             .addOnCompleteListener { onComplete(it.isSuccessful) }
     }
 

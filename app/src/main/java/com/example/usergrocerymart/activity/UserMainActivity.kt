@@ -65,6 +65,10 @@ class UserMainActivity : AppCompatActivity(), CartListener {
             .findFragmentById(R.id.fragmentContainerView) as? NavHostFragment)
             ?.navController ?: return
         binding.bottomNavigation.setOnItemSelectedListener { item ->
+            if (item.itemId == R.id.ordersFragment) {
+                startActivity(Intent(this, OrderPlaceActivity::class.java))
+                return@setOnItemSelectedListener true
+            }
             if (navController.currentDestination?.id != item.itemId) {
                 navController.navigate(item.itemId)
             }
@@ -72,6 +76,8 @@ class UserMainActivity : AppCompatActivity(), CartListener {
         }
         navController.addOnDestinationChangedListener { _, destination, _ ->
             binding.bottomNavigation.menu.findItem(destination.id)?.isChecked = true
+            val showCart = destination.id !in setOf(R.id.profileFragment, R.id.ordersFragment)
+            binding.llcart.visibility = if (showCart && cartProductsList.sumOf { it.Prodcount ?: 0 } > 0) View.VISIBLE else View.GONE
         }
     }
 

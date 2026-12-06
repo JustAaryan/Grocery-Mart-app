@@ -56,11 +56,14 @@ class ProfileFragment : Fragment() {
                 .setMessage("Do you want to log out?")
                 .setCancelable(false)
                 .setPositiveButton("Yes") { _, _ ->
+                    val appContext = requireContext().applicationContext
                     viewLifecycleOwner.lifecycleScope.launch {
                         viewModel.clearLocalUserData()
                         viewModel.logOutUser()
-                        startActivity(Intent(requireContext(), AuthMainActivity::class.java))
-                        requireActivity().finish()
+                        startActivity(Intent(appContext, AuthMainActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                        })
+                        activity?.finish()
                     }
                 }
                 .setNegativeButton("No") { dialog, _ ->

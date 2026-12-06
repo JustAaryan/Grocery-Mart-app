@@ -26,8 +26,8 @@
                 android:id="@+id/llOrederDate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6.50dp"
-                android:layout_marginBottom="6.50dp"
+                android:layout_marginTop="6.5dp"
+                android:layout_marginBottom="6.5dp"
                 android:orientation="horizontal"
                 android:weightSum="1">
 
@@ -39,7 +39,7 @@
                     android:layout_weight="0.70"
                     android:text="9923e320"
                     android:textColor="@color/gray"
-                    android:textSize="16.90dp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -48,21 +48,19 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:layout_weight="0.30"
-                    android:text="Delivered"
                     android:gravity="center"
                     android:background="@drawable/background_bottomsheet"
+                    android:text="Delivered"
                     android:textColor="@color/white"
-                    android:textSize="16.90dp"
-                    />
-
+                    android:textSize="16sp" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/llAddress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6.50dp"
-                android:layout_marginBottom="6.50dp"
+                android:layout_marginTop="6.5dp"
+                android:layout_marginBottom="6.5dp"
                 android:orientation="horizontal"
                 android:weightSum="1">
 
@@ -72,11 +70,11 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:layout_weight="0.75"
-                    android:text="9923e320"
-                    android:maxLines="2"
                     android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="9923e320"
                     android:textColor="@color/gray"
-                    android:textSize="16.90dp" />
+                    android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/tvOrderAmount"
@@ -87,14 +85,38 @@
                     android:gravity="center"
                     android:text="Rs 500"
                     android:textColor="@color/teal"
-                    android:textSize="16.90dp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
-
             </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/orderActions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:orientation="horizontal"
+                android:visibility="gone">
 
+                <TextView
+                    android:id="@+id/btnEditOrder"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="16dp"
+                    android:text="Edit address"
+                    android:textColor="@color/teal"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnDeleteOrder"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="16dp"
+                    android:text="Delete"
+                    android:textColor="@color/red"
+                    android:textSize="14sp" />
+            </LinearLayout>
         </LinearLayout>
-
     </androidx.cardview.widget.CardView>
-
 </androidx.constraintlayout.widget.ConstraintLayout>

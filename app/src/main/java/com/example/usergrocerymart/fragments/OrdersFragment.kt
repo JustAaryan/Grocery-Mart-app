@@ -6,13 +6,16 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.usergrocerymart.R
 import com.example.usergrocerymart.adapters.AdapterOrders
+import com.example.usergrocerymart.databinding.AddressBookBinding
 import com.example.usergrocerymart.databinding.FragmentOrdersBinding
+import com.example.usergrocerymart.mesg
 import com.example.usergrocerymart.models.OrderItems
 import com.example.usergrocerymart.viewmodels.UserViewModel
 import kotlinx.coroutines.launch
@@ -24,14 +27,26 @@ class OrdersFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewmodel: UserViewModel by viewModels()
     private lateinit var adapterOrder: AdapterOrders
+    private var editMode = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentOrdersBinding.inflate(inflater, container, false)
-        adapterOrder = AdapterOrders(requireContext(), ::onOrderItemViewClicked)
+        adapterOrder = AdapterOrders(
+            requireContext(),
+            ::onOrderItemViewClicked,
+            isEditMode = { editMode },
+            onEditOrder = ::editOrderAddress,
+            onDeleteOrder = ::confirmDeleteOrder
+        )
         binding.rvOrders.adapter = adapterOrder
+        binding.btnEditOrders.setOnClickListener {
+            editMode = !editMode
+            binding.btnEditOrders.text = if (editMode) "Done" else "Edit"
+            adapterOrder.notifyDataSetChanged()
+        }
         getAllOrders()
         setstatusbarcolor()
         onBackButtonClicked()
@@ -112,5 +127,66 @@ class OrdersFragment : Fragment() {
                 decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
             }
         }
+    }
+
+    private fun editOrderAddress(orderItems: OrderItems) {
+        if (orderItems.itemStatus != 0) {
+            mesg.showtoast(requireContext(), "Only pending orders can have their address edited")
+            return
+        }
+        val addressLayoutBinding = AddressBookBinding.inflate(LayoutInflater.from(requireContext()))
+        addressLayoutBinding.etAddress.setText(orderItems.userAddress.orEmpty())
+        addressLayoutBinding.tilAddress.isEnabled = true
+        addressLayoutBinding.etAddress.isEnabled = true
+
+        val alertDialog = AlertDialog.Builder(requireContext())
+            .setView(addressLayoutBinding.root)
+            .create()
+        alertDialog.show()
+
+        addressLayoutBinding.btnEdit.setOnClickListener {
+            addressLayoutBinding.tilAddress.isEnabled = true
+            addressLayoutBinding.etAddress.isEnabled = true
+            addressLayoutBinding.etAddress.requestFocus()
+        }
+        addressLayoutBinding.btnSave.setOnClickListener {
+            val updatedAddress = addressLayoutBinding.etAddress.text?.toString()?.trim().orEmpty()
+            if (updatedAddress.isBlank()) {
+                mesg.showtoast(requireContext(), "Please enter a valid address")
+                return@setOnClickListener
+            }
+            viewmodel.updateOrderAddress(orderItems.orderId.orEmpty(), updatedAddress) { saved ->
+                if (saved) {
+                    alertDialog.dismiss()
+                    mesg.showtoast(requireContext(), "Order address updated")
+                } else {
+                    mesg.showtoast(requireContext(), "Failed to update order address")
+                }
+            }
+        }
+    }
+
+    private fun confirmDeleteOrder(orderItems: OrderItems) {
+        if (orderItems.itemStatus != 0) {
+            mesg.showtoast(requireContext(), "Only pending orders can be cancelled")
+            return
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle("Cancel Order")
+            .setMessage("Are you sure you want to cancel this order?")
+            .setPositiveButton("Yes") { dialog, _ ->
+                dialog.dismiss()
+                viewmodel.deleteCustomerOrder(orderItems.orderId.orEmpty()) { success ->
+                    if (success) {
+                        mesg.showtoast(requireContext(), "Order cancelled")
+                    } else {
+                        mesg.showtoast(requireContext(), "Failed to cancel order")
+                    }
+                }
+            }
+            .setNegativeButton("No") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
     }
 }

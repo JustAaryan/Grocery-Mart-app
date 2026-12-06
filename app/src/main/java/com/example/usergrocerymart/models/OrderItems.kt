@@ -6,6 +6,7 @@ data class OrderItems(
     val itemStatus: Int? = null,
     val itemTitle: String? = null,
     val itemPrice: Int? = null,
-    val userAddress: String? = null
+    val userAddress: String? = null,
+    val orderingUserId: String? = null
 
 )
