@@ -13,6 +13,5 @@
 .externalNativeBuild
 .cxx
 local.properties
-AGENTS.md
 .idea/deviceManager.xml
 .idea/shelf/
